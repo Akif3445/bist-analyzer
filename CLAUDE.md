@@ -2471,16 +2471,24 @@ targets, so the robot could not start at all. Streamlit Cloud would have hit
 the same failure on its next rebuild.
 
 TradingView's scanner endpoint itself still answers: the BIST universe
-returned 395 names, the US 1378, and 35 stocks had targets. So the 3.2.1
-wheel (MIT) was copied verbatim from the local install into
-`./tradingview_screener/`, and every file was checked against the
-distribution's `RECORD` SHA-256 first (`VENDORED.md` has the details). The
-line was removed from `requirements.txt`. The vendored code only talks to
-`scanner.tradingview.com`.
+returned 395 names, the US 1378, and 35 stocks had targets.
 
-Verified:
-- the other 12 pins still resolve for CI's Python 3.12 on Linux;
-- the app imports the vendored copy.
+**First fix was wrong.** I copied the package source into
+`./tradingview_screener/` and dropped the requirement line. Streamlit's
+install log then showed that `borsapy==0.10.2` itself requires
+`tradingview-screener>=3.0.0`, so the resolver still failed. My dependency
+check had used `--no-deps` and missed it.
+
+**Correct fix.**
+- An installable wheel was rebuilt from the local 3.2.1 install. Every file
+  was checked against `RECORD`, and the timestamps are fixed.
+- It lives in `vendor/` and is pinned in `requirements.txt` as a direct URL
+  to this repo's raw file with `#sha256=`.
+- The plain source copy was removed. `vendor/VENDORED.md` has the details.
+
+A full resolution (with dependencies, Python 3.14 like Streamlit Cloud)
+passes, and `borsapy` is satisfied by the vendored wheel. The code only talks
+to `scanner.tradingview.com`.
 
 Upstream disappearance is a risk for any small dependency. Pinning protects
 against a hijacked release, not a deleted one.
