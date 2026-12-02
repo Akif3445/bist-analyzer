@@ -26,7 +26,10 @@ lxml==6.1.1
 feedparser==6.0.12
 borsapy==0.10.2   # KAP bildirimleri (news_engine._src_kap) — import'u lazy, RAM'e dokunmuyor
 python-dotenv==1.2.2   # lokal .env okuma (ANTHROPIC_API_KEY, TURSO_*) — yoksa sessizce atlanır
-tradingview-screener==3.2.1   # BIST analist hedef fiyat konsensüsü (fetch_tv_analyst_targets)
+# tradingview-screener: PyPI'dan ve GitHub'dan KALDIRILDI (fark edildi
+# 2026-12-02; o sabah robotun "pip install" adımı düştü). 3.2.1 (MIT) repoya
+# kopyalandı: ./tradingview_screener/ — kurulumdaki RECORD özetleriyle
+# doğrulanarak. Bu satıra geri ekleme: indirilecek paket yok.
 
 # Note: transformers + torch are NOT included here.
 # Streamlit Cloud free tier has ~1GB RAM — torch alone is 2GB+.

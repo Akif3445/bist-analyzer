@@ -2458,6 +2458,52 @@ on Streamlit Cloud:
 - **Signal Tracker raised `UnboundLocalError`** whenever a period had SELL
   signals but no BUY: `col_rename` was defined only in the BUY branch.
 
+### `tradingview-screener` vanished upstream; vendored (2026-12-02)
+
+On 2026-12-02 both robot runs went red at the "Bağımlılıkları kur" step;
+everything through 12-01 had been green. The cause:
+- `tradingview-screener==3.2.1` is gone from PyPI (the project page and the
+  simple index both return 404);
+- its GitHub repository `shner-elmo/TradingView-Screener` is also 404.
+
+The library feeds the dynamic universe, the sector map and the analyst
+targets, so the robot could not start at all. Streamlit Cloud would have hit
+the same failure on its next rebuild.
+
+TradingView's scanner endpoint itself still answers: the BIST universe
+returned 395 names, the US 1378, and 35 stocks had targets. So the 3.2.1
+wheel (MIT) was copied verbatim from the local install into
+`./tradingview_screener/`, and every file was checked against the
+distribution's `RECORD` SHA-256 first (`VENDORED.md` has the details). The
+line was removed from `requirements.txt`. The vendored code only talks to
+`scanner.tradingview.com`.
+
+Verified:
+- the other 12 pins still resolve for CI's Python 3.12 on Linux;
+- the app imports the vendored copy.
+
+Upstream disappearance is a risk for any small dependency. Pinning protects
+against a hijacked release, not a deleted one.
+
+**Health check, same day (data through 2026-12-01).**
+- Robot green every weekday since 10-20.
+- `skor_gunlugu` "tam" every day, ~385–410 rows.
+- NAV written daily for 320 active portfolios.
+- Both markets have been Ayı since at least late November.
+
+Consequences, all by design:
+- **all 56 managed BIST portfolios are 100% cash** (stops plus the regime
+  gate);
+- the weekly BIST shadow batch creates only the control: `propose()` finds
+  fewer than 3 eligible names, with most technical scores at the 0 floor;
+- the US creates only its 2 controls, because Ayı blocks every horizon.
+
+So the live experiment is effectively paused until the regime turns.
+
+Open:
+- ENAG has no months after 2026-06 (five months on the trailing average);
+- the vault is still locked: the October opening did not happen.
+
 ### "Technical score is 0" (2026-10-20)
 
 The user reported Hisse Analizi showing a technical score of 0. Two separate
